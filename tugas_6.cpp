@@ -1,34 +1,96 @@
-name: Build EXE Pemesanan Tiket Bus
+#include <iostream>
+#include <string>
+#include <iomanip>
+#include <limits>
 
-on:
-  workflow_dispatch:
-  push:
-    paths:
-      - "pemesanan_tiket_bus.cpp"
-      - ".github/workflows/build-exe.yml"
+using namespace std;
 
-jobs:
-  build:
-    runs-on: windows-latest
+struct Rute {
+    string nama;
+    long long harga;
+};
 
-    steps:
-      - name: Ambil kode dari repository
-        uses: actions/checkout@v4
+void tampilkanRute(const Rute daftar[], int jumlahRute) {
+    cout << "\n===============================================\n";
+    cout << "             PEMESANAN TIKET BUS\n";
+    cout << "===============================================\n";
+    cout << left << setw(5) << "No"
+         << setw(27) << "Rute" << "Harga\n";
+    cout << "-----------------------------------------------\n";
 
-      - name: Siapkan compiler C++
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: UCRT64
-          update: true
-          install: mingw-w64-ucrt-x86_64-gcc
+    for (int i = 0; i < jumlahRute; ++i) {
+        cout << left << setw(5) << i + 1
+             << setw(27) << daftar[i].nama
+             << "Rp " << daftar[i].harga << '\n';
+    }
+    cout << "===============================================\n";
+}
 
-      - name: Compile C++ menjadi EXE
-        shell: msys2 {0}
-        run: g++ -std=c++17 -O2 -Wall -Wextra pemesanan_tiket_bus.cpp -o pemesanan_tiket_bus.exe
+long long inputAngka(const string& pesan, long long minimum,
+                     long long maksimum) {
+    long long nilai;
 
-      - name: Simpan file EXE sebagai artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: pemesanan-tiket-bus-exe
-          path: pemesanan_tiket_bus.exe
-          if-no-files-found: error
+    while (true) {
+        cout << pesan;
+
+        if (cin >> nilai) {
+            if (nilai >= minimum && nilai <= maksimum) {
+                return nilai;
+            }
+
+            cout << ">> Input harus antara " << minimum
+                 << " dan " << maksimum << ".\n";
+        } else {
+            cout << ">> Input tidak valid. Masukkan angka.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        }
+    }
+}
+
+long long inputPembayaran(long long total) {
+    long long bayar;
+
+    while (true) {
+        cout << "Uang dibayar    : Rp ";
+
+        if (cin >> bayar) {
+            if (bayar >= total) {
+                return bayar;
+            }
+            cout << ">> Uang kurang! Total yang harus dibayar Rp "
+                 << total << ".\n";
+        } else {
+            cout << ">> Input tidak valid. Masukkan angka.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        }
+    }
+}
+
+int main() {
+    const Rute daftar[] = {
+        {"Malang - Surabaya", 35000},
+        {"Malang - Pasuruan", 20000},
+        {"Malang - Jombang", 25000}
+    };
+    const int jumlahRute = sizeof(daftar) / sizeof(daftar[0]);
+
+    char lagi = 'n';
+
+    do {
+        tampilkanRute(daftar, jumlahRute);
+
+        string nama;
+        cout << "Nama Penumpang: ";
+        getline(cin >> ws, nama);
+
+        while (nama.empty()) {
+            cout << ">> Nama tidak boleh kosong. Masukkan nama: ";
+            getline(cin, nama);
+        }
+
+        int pilih = static_cast<int>(
+            inputAngka("Pilih rute (1-3): ", 1, jumlahRute)
+        );
+        const Rute& dipilih = daftar[pilih - 1];
