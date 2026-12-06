@@ -1,96 +1,56 @@
 #include <iostream>
-#include <string>
-#include <iomanip>
-#include <limits>
-
 using namespace std;
 
-struct Rute {
-    string nama;
-    long long harga;
-};
-
-void tampilkanRute(const Rute daftar[], int jumlahRute) {
-    cout << "\n===============================================\n";
-    cout << "             PEMESANAN TIKET BUS\n";
-    cout << "===============================================\n";
-    cout << left << setw(5) << "No"
-         << setw(27) << "Rute" << "Harga\n";
-    cout << "-----------------------------------------------\n";
-
-    for (int i = 0; i < jumlahRute; ++i) {
-        cout << left << setw(5) << i + 1
-             << setw(27) << daftar[i].nama
-             << "Rp " << daftar[i].harga << '\n';
-    }
-    cout << "===============================================\n";
+void menu() {
+    cout << "===== TIKET BUS MALANG =====" << endl;
+    cout << "1. Malang - Surabaya Rp35000" << endl;
+    cout << "2. Malang - Pasuruan Rp20000" << endl;
+    cout << "3. Malang - Jombang Rp25000" << endl;
 }
 
-long long inputAngka(const string& pesan, long long minimum,
-                     long long maksimum) {
-    long long nilai;
+void pesanTiket(string tujuan, int harga) {
+    int jumlah, total;
 
-    while (true) {
-        cout << pesan;
+    cout << "Tujuan: Malang - " << tujuan << endl;
+    cout << "Harga tiket: Rp" << harga << endl;
+    cout << "Jumlah penumpang: ";
+    cin >> jumlah;
 
-        if (cin >> nilai) {
-            if (nilai >= minimum && nilai <= maksimum) {
-                return nilai;
-            }
+    total = harga * jumlah;
 
-            cout << ">> Input harus antara " << minimum
-                 << " dan " << maksimum << ".\n";
-        } else {
-            cout << ">> Input tidak valid. Masukkan angka.\n";
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        }
-    }
-}
-
-long long inputPembayaran(long long total) {
-    long long bayar;
-
-    while (true) {
-        cout << "Uang dibayar    : Rp ";
-
-        if (cin >> bayar) {
-            if (bayar >= total) {
-                return bayar;
-            }
-            cout << ">> Uang kurang! Total yang harus dibayar Rp "
-                 << total << ".\n";
-        } else {
-            cout << ">> Input tidak valid. Masukkan angka.\n";
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        }
-    }
+    cout << "Total pembayaran: Rp" << total << endl;
 }
 
 int main() {
-    const Rute daftar[] = {
-        {"Malang - Surabaya", 35000},
-        {"Malang - Pasuruan", 20000},
-        {"Malang - Jombang", 25000}
-    };
-    const int jumlahRute = sizeof(daftar) / sizeof(daftar[0]);
-
-    char lagi = 'n';
+    int pilih;
+    char ulang;
 
     do {
-        tampilkanRute(daftar, jumlahRute);
+        menu();
 
-        string nama;
-        cout << "Nama Penumpang: ";
-        getline(cin >> ws, nama);
+        cout << "Pilih tujuan: ";
+        cin >> pilih;
 
-        while (nama.empty()) {
-            cout << ">> Nama tidak boleh kosong. Masukkan nama: ";
-            getline(cin, nama);
+        if (pilih == 1) {
+            pesanTiket("Surabaya", 35000);
+        }
+        else if (pilih == 2) {
+            pesanTiket("Pasuruan", 20000);
+        }
+        else if (pilih == 3) {
+            pesanTiket("Jombang", 25000);
+        }
+        else {
+            cout << "Pilihan tidak tersedia" << endl;
         }
 
-        int pilih = static_cast<int>(
-            inputAngka("Pilih rute (1-3): ", 1, jumlahRute)
-        );
-        const Rute& dipilih = daftar[pilih - 1];
+        cout << "Pesan tiket lagi? (y/Y): ";
+        cin >> ulang;
+
+    } while (ulang == 'y' || ulang == 'Y');
+
+    cout << "Terima kasih sudah memesan tiket!" << endl;
+
+    system("pause");
+    return 0;
+}
