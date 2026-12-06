@@ -1,105 +1,34 @@
-#include <iostream>
-#include <iomanip>
-using namespace std;
+name: Build EXE Pemesanan Tiket Bus
 
-int main() {
-    int tujuan, jumlah, umur, pembayaran;
-    int harga = 0;
-    long long anggaran, total;
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "pemesanan_tiket_bus.cpp"
+      - ".github/workflows/build-exe.yml"
 
-    cout << "======================================" << endl;
-    cout << "          TIKET BUS ONLINE            " << endl;
-    cout << "======================================" << endl;
+jobs:
+  build:
+    runs-on: windows-latest
 
-    cout << "1. Malang - Surabaya  Rp35.000" << endl;
-    cout << "2. Malang - Pasuruan  Rp20.000" << endl;
-    cout << "3. Malang - Jombang   Rp25.000" << endl;
-    cout << "======================================" << endl;
+    steps:
+      - name: Ambil kode dari repository
+        uses: actions/checkout@v4
 
-    cout << "Pilih tujuan (1/2/3): ";
-    cin >> tujuan;
+      - name: Siapkan compiler C++
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc
 
-    if (tujuan == 1) {
-        harga = 35000;
-    } else if (tujuan == 2) {
-        harga = 20000;
-    } else if (tujuan == 3) {
-        harga = 25000;
-    } else {
-        cout << "Pilihan tujuan tidak tersedia!" << endl;
-        return 0;
-    }
+      - name: Compile C++ menjadi EXE
+        shell: msys2 {0}
+        run: g++ -std=c++17 -O2 -Wall -Wextra pemesanan_tiket_bus.cpp -o pemesanan_tiket_bus.exe
 
-    cout << "Jumlah penumpang: ";
-    cin >> jumlah;
-
-    if (jumlah <= 0) {
-        cout << "Jumlah penumpang tidak valid!" << endl;
-        return 0;
-    }
-
-    cout << "Umur pemesan: ";
-    cin >> umur;
-
-    if (umur <= 0 || umur > 120) {
-        cout << "Umur tidak valid!" << endl;
-        return 0;
-    }
-
-    total = (long long)harga * jumlah;
-
-    cout << "Masukkan anggaran (Rp): ";
-    cin >> anggaran;
-
-    cout << endl;
-    cout << "======================================" << endl;
-    cout << "          RINCIAN PEMESANAN           " << endl;
-    cout << "======================================" << endl;
-
-    cout << "Harga tiket : Rp" << harga << endl;
-    cout << "Jumlah      : " << jumlah << " penumpang" << endl;
-    cout << "Umur pemesan: " << umur << " tahun" << endl;
-    cout << "Total bayar : Rp" << total << endl;
-    cout << "Anggaran    : Rp" << anggaran << endl;
-
-    if (anggaran < total) {
-        cout << "======================================" << endl;
-        cout << "Maaf, anggaran tidak mencukupi!" << endl;
-        cout << "Kekurangan: Rp" << total - anggaran << endl;
-        return 0;
-    }
-
-    cout << endl;
-    cout << "PILIH SISTEM PEMBAYARAN" << endl;
-    cout << "1. Tunai" << endl;
-    cout << "2. Transfer Bank" << endl;
-    cout << "3. QRIS" << endl;
-    cout << "Pilih pembayaran (1/2/3): ";
-    cin >> pembayaran;
-
-    cout << endl;
-    cout << "======================================" << endl;
-
-    if (pembayaran < 1 || pembayaran > 3) {
-        cout << "Metode pembayaran tidak tersedia!" << endl;
-        return 0;
-    }
-
-    cout << "       PEMBAYARAN BERHASIL            " << endl;
-
-    if (pembayaran == 1) {
-        cout << "Metode: Tunai" << endl;
-    } else if (pembayaran == 2) {
-        cout << "Metode: Transfer Bank" << endl;
-    } else {
-        cout << "Metode: QRIS" << endl;
-    }
-
-    cout << "Total pembayaran : Rp" << total << endl;
-    cout << "Sisa anggaran    : Rp" << anggaran - total << endl;
-
-    cout << "======================================" << endl;
-    cout << "Terima kasih telah memesan tiket!" << endl;
-
-    return 0;
-}
+      - name: Simpan file EXE sebagai artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pemesanan-tiket-bus-exe
+          path: pemesanan_tiket_bus.exe
+          if-no-files-found: error
