@@ -1,9 +1,8 @@
-name: Build Tugas 6
+name: Build Tiket Bus EXE
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -11,15 +10,15 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Compile C++
-        shell: bash
-        run: g++ tugas_6.cpp -o tugas_6.exe -static
+        run: |
+          g++ *.cpp -o tiket-bus.exe -static -static-libgcc -static-libstdc++
 
       - name: Upload EXE
         uses: actions/upload-artifact@v4
         with:
-          name: tugas_6-exe
-          path: tugas_6.exe
+          name: tiket-bus
+          path: tiket-bus.exe
